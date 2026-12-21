@@ -108,14 +108,14 @@ Removed: Wi-Fi, the web panel, mDNS and the Bambu Lab printer screen. Everything
 
 ## Build it yourself
 
-**Firmware** (`TinytoshUSB/`): Arduino IDE with esp32 core 3.x. Board **ESP32C3 Dev Module**, USB CDC On Boot **Enabled**,
+**Firmware** (`firmware/`): open `firmware.ino` in the Arduino IDE with esp32 core 3.x. Board **ESP32C3 Dev Module**, USB CDC On Boot **Enabled**,
 Partition Scheme **Huge APP**. Libraries: ArduinoJson 7, Adafruit SSD1306, Adafruit GFX, Adafruit BusIO, OneButton.
 
-**App** (`TinytoshPC/`): [Rust](https://rustup.rs), Visual Studio C++ Build Tools and Node.js. The app is built with
+**App** (`windows-app/`): [Rust](https://rustup.rs), Visual Studio C++ Build Tools and Node.js. The app is built with
 [Tauri 2](https://tauri.app).
 
 ```
-cd TinytoshPC
+cd windows-app
 npm install
 npm run tauri build
 ```
@@ -124,7 +124,7 @@ The installer is written to `src-tauri/target/release/bundle/nsis/`. The app is 
 visualizer, game and video screens work only there.
 
 The link between the app and the device is plain text lines over USB serial, described in
-[`UsbLink.h`](TinytoshUSB/UsbLink.h).
+[`UsbLink.h`](firmware/UsbLink.h).
 
 ## Credits
 
