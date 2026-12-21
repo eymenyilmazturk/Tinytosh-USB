@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tinytosh PC</title>
+<link rel="stylesheet" href="styles.css" />
+<script type="module" src="/main.js" defer></script>
+</head>
+<body data-page="home">
+<aside id="stage">
+<div class="device"><div class="case">
+<svg viewBox="560 200 1040 1260" aria-hidden="true">
+<defs>
+<linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e9e9e6"/><stop offset=".45" stop-color="#dcdcd7"/><stop offset="1" stop-color="#d6d5cf"/></linearGradient>
+<linearGradient id="foot" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c3c2bc"/><stop offset=".3" stop-color="#e4e3de"/><stop offset=".85" stop-color="#e0dfda"/><stop offset="1" stop-color="#b9b7b0"/></linearGradient>
+<linearGradient id="bezel-top" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#cfd0cd"/><stop offset="1" stop-color="#bcbfbf"/></linearGradient>
+<linearGradient id="bezel-left"><stop stop-color="#d9d7d0"/><stop offset="1" stop-color="#e6e6e2"/></linearGradient>
+<linearGradient id="bezel-right"><stop stop-color="#dfe1e0"/><stop offset="1" stop-color="#d0cfc9"/></linearGradient>
+<linearGradient id="bezel-bottom" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f0f2f1"/><stop offset="1" stop-color="#e2e2de"/></linearGradient>
+<linearGradient id="slot" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b5b3ab"/><stop offset=".45" stop-color="#d0cfc9"/><stop offset="1" stop-color="#efeeea"/></linearGradient>
+<radialGradient id="shade"><stop stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="7"/></filter>
+<filter id="fine" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter>
+<clipPath id="body"><path d="M648 231l868 10q26 1 27 27l-13 1003q0 20-20 20L640 1283q-18 0-18-20l-1-1004q1-28 27-28z"/></clipPath>
+</defs>
+<ellipse cx="1076" cy="1392" rx="530" ry="38" fill="url(#shade)"/>
+<path d="M632 1270h888v84q0 36-30 36H664q-32-2-32-34z" fill="url(#foot)"/>
+<path d="M632 1280l888 8v14H632z" fill="#7d7a72" opacity=".5" filter="url(#fine)"/>
+<rect x="1283" y="1315" width="122" height="50" rx="7" fill="#cfccc4"/><rect x="1304" y="1319" width="50" height="42" fill="#e9e7e2"/><path d="M1358 1319h36l-10 42h-26z" fill="#dddbd5"/><path d="M1285 1318h13v44h-13z" fill="#b5b0a6"/>
+<g clip-path="url(#body)">
+<path d="M600 210h960v1090H600z" fill="url(#face)"/>
+<path d="M610 220h950v42H610z" fill="#fafaf8" filter="url(#soft)"/>
+<path d="M606 220h34v1080h-34z" fill="#f3f3f0" filter="url(#soft)"/>
+<path d="M1522 250h40v1050h-40z" fill="#b5b3ac" filter="url(#soft)"/>
+<path d="M610 1268h940v34H610z" fill="#b3b1aa" filter="url(#soft)"/>
+</g>
+<path d="M678 432l806 8-50 47-708-9z" fill="url(#bezel-top)"/><path d="M678 432l48 46-2 374-46 54z" fill="url(#bezel-left)"/>
+<path d="M1484 440l-50 47-3 372 52 58z" fill="url(#bezel-right)"/><path d="M678 906l46-54 707 7 52 58z" fill="url(#bezel-bottom)"/>
+<path d="M678 432l806 8M678 432v474" fill="none" stroke="#bdbbb4" stroke-width="5" filter="url(#fine)"/><path d="M678 906l805 11V440" fill="none" stroke="#f4f4f1" stroke-width="6" filter="url(#fine)"/>
+<path d="M725 477l709 9-3 373-708-8z" fill="#020305"/>
+<path d="M1066 1067h218q6-12 16-12h138q7 0 7 7v58q0 7-7 7h-138q-10 0-16-16h-218q-6 0-6-6v-32q0-6 6-6z" fill="url(#slot)" filter="url(#fine)"/>
+<path d="M1076 1080h344v22h-344z" fill="#cfcec8" filter="url(#fine)"/><path d="M1062 1070v36" stroke="#a9a59b" stroke-width="6" filter="url(#fine)"/>
+</svg>
+<canvas id="oled" width="128" height="64" role="img" aria-label="Tinytosh screen"></canvas></div></div>
+<div class="stage-text"><p id="stage-mode">Not connected</p><p id="stage-name">Plug Tinytosh into USB</p>
+<button type="button" id="show-screen" class="away">Show on Tinytosh</button></div>
+<div id="control-panel" class="hidden">
+<button type="button" data-command="prev" aria-label="Previous screen"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Previous</span></button>
+<button type="button" data-command="next" aria-label="Next screen"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><span>Next</span></button>
+<button type="button" data-command="lock" id="lock-btn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"/></svg><span>Hold screen</span></button>
+<button type="button" data-command="sync"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5M19 4v4h-4"/></svg><span>Refresh</span></button>
+</div>
+</aside>
+<main>
+<header><nav aria-label="Pages"><button type="button" data-goto="home">Overview</button><button type="button" data-goto="screens">Screens</button><button type="button" data-goto="settings">Settings</button><button type="button" data-goto="status">Status</button></nav><span id="tinytosh-link-status">Not connected</span></header>
+
+<div class="page" data-page="home">
+<section class="place"><h2>Where Tinytosh is</h2><p><span id="time-display">--:--</span> <span id="oled-date"></span></p><p id="location-info">--</p><p id="greetings-text" hidden></p></section>
+<section><h2>Connection</h2>
+<div class="port-row"><label for="port-select" class="sr">USB port</label><select id="port-select"><option value="">Scanning...</option></select>
+<button type="button" id="conn-btn" class="btn-secondary">Connect</button></div>
+<p id="status-text" role="status">Waiting for connection...</p>
+<label class="checkbox-label"><input type="checkbox" id="autostart-cb"> Start with the computer</label>
+<p class="help-text">Tinytosh gets its data from this app. Closing the window keeps it running in the tray.</p>
+</section>
+<section><h2>This PC</h2>
+<div class="meters">
+<div class="meter"><div class="meter-top"><span class="meter-label">CPU</span><span class="meter-value"><span id="cpu">--%</span></span></div>
+<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polygon id="cpu-area"/><polyline id="cpu-line"/></svg></div>
+<div class="meter"><div class="meter-top"><span class="meter-label">RAM</span><span class="meter-value"><span id="ram">--%</span></span></div>
+<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polygon id="ram-area"/><polyline id="ram-line"/></svg></div>
+<div class="meter"><div class="meter-top"><span class="meter-label">Download</span><span class="meter-value"><span id="dl-val">--</span> <small id="dl-unit">KB/s</small></span></div>
+<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polygon id="net-area"/><polyline id="net-line"/></svg></div>
+<div class="meter"><div class="meter-top"><span class="meter-label">Disk</span><span class="meter-value" id="disk">--%</span></div><div class="disk-bar"><div id="disk-fill"></div></div></div>
+</div></section>
+<section class="now-playing"><h2>Media</h2><p class="kicker" id="media-status">Stopped</p>
+<p id="media-name">No Media</p>
+<p class="media-line"><span id="media-author" class="hidden"></span><span id="media-album" class="hidden"></span></p></section>
+</div>
+
+<form id="settings-form">
+<div id="config-placeholder" class="no-data-tile">Device configuration will be displayed after connection is established.</div>
+<div id="config-wrapper" class="hidden">
+<div class="page" data-page="screens">
+<div id="gallery">
+<p class="help-text">These are drawn by Tinytosh itself. Click a screen to show it on Tinytosh, drag to change the order.</p>
+<ul id="sortable-list">
+<li class="sortable-item" data-id="0" data-target="showTime">
+<button type="button" class="open-screen" aria-label="Show Time & Date on Tinytosh"><canvas class="thumb" width="128" height="64"></canvas></button>
+<div class="item-row"><span class="item-name">Time & Date</span><span class="order-ctrl"><button type="button" class="move-btn move-up" aria-label="Move Time & Date earlier">‹</button><button type="button" class="move-btn move-down" aria-label="Move Time & Date later">›</button></span>
+<button type="button" class="edit-screen" aria-label="Time & Date options" title="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
+<button type="button" class="switch" role="switch" aria-checked="false" aria-label="Include Time & Date"></button></div></li>
+<li class="sortable-item" data-id="1" data-target="showCalendar">
+<button type="button" class="open-screen" aria-label="Show Calendar on Tinytosh"><canvas class="thumb" width="128" height="64"></canvas></button>
+<div class="item-row"><span class="item-name">Calendar</span><span class="order-ctrl"><button type="button" class="move-btn move-up" aria-label="Move Calendar earlier">‹</button><button type="button" class="move-btn move-down" aria-label="Move Calendar later">›</button></span>
+<button type="button" class="edit-screen" aria-label="Calendar options" title="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
+<button type="button" class="switch" role="switch" aria-checked="false" aria-label="Include Calendar"></button></div></li>
+<li class="sortable-item" data-id="2" data-target="showWeather">
+<button type="button" class="open-screen" aria-label="Show Weather on Tinytosh"><canvas class="thumb" width="128" height="64"></canvas></button>
+<div class="item-row"><span class="item-name">Weather</span><span class="order-ctrl"><button type="button" class="move-btn move-up" aria-label="Move Weather earlier">‹</button><button type="button" class="move-btn move-down" aria-label="Move Weather later">›</button></span>
+<button type="button" class="edit-screen" aria-label="Weather options" title="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
+<button type="button" class="switch" role="switch" aria-checked="false" aria-label="Include Weather"></button></div></li>
+<li class="sortable-item" data-id="3" data-target="showAQI">
+<button type="button" class="open-screen" aria-label="Show Air Quality on Tinytosh"><canvas class="thumb" width="128" height="64"></canvas></button>
+<div class="item-row"><span class="item-name">Air Quality</span><span class="order-ctrl"><button type="button" class="move-btn move-up" aria-label="Move Air Quality earlier">‹</button><button type="button" class="move-btn move-down" aria-label="Move Air Quality later">›</button></span>
+<button type="button" class="edit-screen" aria-label="Air Quality options" title="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
+<button type="button" class="switch" role="switch" aria-checked="false" aria-label="Include Air Quality"></button></div></li>
+<li class="sortable-item" data-id="4" data-target="showDaylight">
+<button type="button" class="open-screen" aria-label="Show Daylight Info on Tinytosh"><canvas class="thumb" width="128" height="64"></canvas></button>
+<div class="item-row"><span class="item-name">Daylight Info</span><span class="order-ctrl"><button type="button" class="move-btn move-up" aria-label="Move Daylight Info earlier">‹</button><button type="button" class="move-btn move-down" aria-label="Move Daylight Info later">›</button></span>
+<button type="button" class="edit-screen" aria-label="Daylight Info options" title="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
+<button type="button" class="switch" role="switch" aria-checked="false" aria-label="Include Daylight Info"></button></div></li>
+<li class="sortable-item" data-id="5" data-target="showMoon">
+<button type="button" class="open-screen" aria-label="Show Moon Info on Tinytosh"><canvas class="thumb" width="128" height="64"></canvas></button>
+<div class="item-row"><span class="item-name">Moon Info</span><span class="order-ctrl"><button type="button" class="move-btn move-up" aria-label="Move Moon Info earlier">‹</button><button type="button" class="move-btn move-down" aria-label="Move Moon Info later">›</button></span>
+<button type="button" class="edit-screen" aria-label="Moon Info options" title="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
+<button type="button" class="switch" role="switch" aria-checked="false" aria-label="Include Moon Info"></button></div></li>
+<li class="sortable-item" data-id="6" data-target="showIss">
+<button type="button" class="open-screen" aria-label="Show ISS Tracker on Tinytosh"><canvas class="thumb" width="128" height="64"></canvas></button>
+<div class="item-row"><span class="item-name">ISS Tracker</span><span class="order-ctrl"><button type="button" class="move-btn move-up" aria-label="Move ISS Tracker earlier">‹</button><button type="button" class="move-btn move-down" aria-label="Move ISS Tracker later">›</button></span>
+<button type="button" class="edit-screen" aria-label="ISS Tracker options" title="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
+<button type="button" class="switch" role="switch" aria-checked="false" aria-label="Include ISS Tracker"></button></div></li>
+<li class="sortable-item" data-id="7" data-target="showFlight">
+<button type="button" class="open-screen" aria-label="Show Flight Radar on Tinytosh"><canvas class="thumb" width="128" height="64"></canvas></button>
+<div class="item-row"><span class="item-name">Flight Radar</span><span class="order-ctrl"><button type="button" class="move-btn move-up" aria-label="Move Flight Radar earlier">‹</button><button type="button" class="move-btn move-down" aria-label="Move Flight Radar later">›</button></span>
+<button type="button" class="edit-screen" aria-label="Flight Radar options" title="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
+<button type="button" class="switch" role="switch" aria-checked="false" aria-label="Include Flight Radar"></button></div></li>
+<li class="sortable-item" data-id="8" data-target="showPopulation">
+<button type="button" class="open-screen" aria-label="Show Population Info on Tinytosh"><canvas class="thumb" width="128" height="64"></canvas></button>
+<div class="item-row"><span class="item-name">Population Info</span><span class="order-ctrl"><button type="button" class="move-btn move-up" aria-label="Move Population Info earlier">‹</button><button type="button" class="move-btn move-down" aria-label="Move Population Info later">›</button></span>
+<button type="button" class="edit-screen" aria-label="Population Info options" title="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
+<button type="button" class="switch" role="switch" aria-checked="false" aria-label="Include Population Info"></button></div></li>
+<li class="sortable-item" data-id="9" data-target="showStock">
+<button type="button" class="open-screen" aria-label="Show Stock Tracking on Tinytosh"><canvas class="thumb" width="128" height="64"></canvas></button>
+<div class="item-row"><span class="item-name">Stock Tracking</span><span class="order-ctrl"><button type="button" class="move-btn move-up" aria-label="Move Stock Tracking earlier">‹</button><button type="button" class="move-btn move-down" aria-label="Move Stock Tracking later">›</button></span>
+<button type="button" class="edit-screen" aria-label="Stock Tracking options" title="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
+<button type="button" class="switch" role="switch" aria-checked="false" aria-label="Include Stock Tracking"></button></div></li>
+<li class="sortable-item" data-id="10" data-target="showCrypto">
+<button type="button" class="open-screen" aria-label="Show Crypto Tracking on Tinytosh"><canvas class="thumb" width="128" height="64"></canvas></button>
+<div class="item-row"><span class="item-name">Crypto Tracking</span><span class="order-ctrl"><button type="button" class="move-btn move-up" aria-label="Move Crypto Tracking earlier">‹</button><button type="button" class="move-btn move-down" aria-label="Move Crypto Tracking later">›</button></span>
+<button type="button" class="edit-screen" aria-label="Crypto Tracking options" title="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
+<button type="button" class="switch" role="switch" aria-checked="false" aria-label="Include Crypto Tracking"></button></div></li>
+<li class="sortable-item" data-id="11" data-target="showCurrency">
+<button type="button" class="open-screen" aria-label="Show Currency Exchange on Tinytosh"><canvas class="thumb" width="128" height="64"></canvas></button>
+<div class="item-row"><span class="item-name">Currency Exchange</span><span class="order-ctrl"><button type="button" class="move-btn move-up" aria-label="Move Currency Exchange earlier">‹</button><button type="button" class="move-btn move-down" aria-label="Move Currency Exchange later">›</button></span>
+<button type="button" class="edit-screen" aria-label="Currency Exchange options" title="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
+<button type="button" class="switch" role="switch" aria-checked="false" aria-label="Include Currency Exchange"></button></div></li>
+<li class="sortable-item" data-id="12" data-target="showPc">
+<button type="button" class="open-screen" aria-label="Show PC Monitor on Tinytosh"><canvas class="thumb" width="128" height="64"></canvas></button>
+<div class="item-row"><span class="item-name">PC Monitor</span><span class="order-ctrl"><button type="button" class="move-btn move-up" aria-label="Move PC Monitor earlier">‹</button><button type="button" class="move-btn move-down" aria-label="Move PC Monitor later">›</button></span>
+<button type="button" class="edit-screen" aria-label="PC Monitor options" title="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
+<button type="button" class="switch" role="switch" aria-checked="false" aria-label="Include PC Monitor"></button></div></li>
+<li class="sortable-item" data-id="13" data-target="showMedia">
+<button type="button" class="open-screen" aria-label="Show PC Media on Tinytosh"><canvas class="thumb" width="128" height="64"></canvas></button>
+<div class="item-row"><span class="item-name">PC Media</span><span class="order-ctrl"><button type="button" class="move-btn move-up" aria-label="Move PC Media earlier">‹</button><button type="button" class="move-btn move-down" aria-label="Move PC Media later">›</button></span>
+<button type="button" class="edit-screen" aria-label="PC Media options" title="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
+<button type="button" class="switch" role="switch" aria-checked="false" aria-label="Include PC Media"></button></div></li>
+<li class="sortable-item" data-id="15" data-target="showVisualizer">
+<button type="button" class="open-screen" aria-label="Show Visualizer on Tinytosh"><canvas class="thumb" width="128" height="64"></canvas></button>
+<div class="item-row"><span class="item-name">Visualizer</span><span class="order-ctrl"><button type="button" class="move-btn move-up" aria-label="Move Visualizer earlier">‹</button><button type="button" class="move-btn move-down" aria-label="Move Visualizer later">›</button></span>
+<button type="button" class="edit-screen" aria-label="Visualizer options" title="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
+<button type="button" class="switch" role="switch" aria-checked="false" aria-label="Include Visualizer"></button></div></li>
+<li class="sortable-item" data-id="16" data-target="showGame">
+<button type="button" class="open-screen" aria-label="Show Game on Tinytosh"><canvas class="thumb" width="128" height="64"></canvas></button>
+<div class="item-row"><span class="item-name">Game</span><span class="order-ctrl"><button type="button" class="move-btn move-up" aria-label="Move Game earlier">‹</button><button type="button" class="move-btn move-down" aria-label="Move Game later">›</button></span>
+<button type="button" class="edit-screen" aria-label="Game options" title="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
+<button type="button" class="switch" role="switch" aria-checked="false" aria-label="Include Game"></button></div></li>
+<li class="sortable-item" data-id="17" data-target="showVideo">
+<button type="button" class="open-screen" aria-label="Show Video on Tinytosh"><canvas class="thumb" width="128" height="64"></canvas></button>
+<div class="item-row"><span class="item-name">Video</span><span class="order-ctrl"><button type="button" class="move-btn move-up" aria-label="Move Video earlier">‹</button><button type="button" class="move-btn move-down" aria-label="Move Video later">›</button></span>
+<button type="button" class="edit-screen" aria-label="Video options" title="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
+<button type="button" class="switch" role="switch" aria-checked="false" aria-label="Include Video"></button></div></li>
+<li class="sortable-item" data-id="18" data-target="showHello">
+<button type="button" class="open-screen" aria-label="Show Hello on Tinytosh"><canvas class="thumb" width="128" height="64"></canvas></button>
+<div class="item-row"><span class="item-name">Hello</span><span class="order-ctrl"><button type="button" class="move-btn move-up" aria-label="Move Hello earlier">‹</button><button type="button" class="move-btn move-down" aria-label="Move Hello later">›</button></span>
+<button type="button" class="edit-screen" aria-label="Hello options" title="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
+<button type="button" class="switch" role="switch" aria-checked="false" aria-label="Include Hello"></button></div></li>
+</ul>
+<input type="hidden" name="screen_order" id="screenOrderInput">
+</div>
+<button type="button" id="back-to-screens">‹ All screens</button>
+<div id="dynamic-panels-container">
+            <div class="panel" id="panel-0">
+              <label class="checkbox-label mt-0"><input type="checkbox" id="showTime" name="show_time"> Time Screen</label>
+              <div id="timeContent" class="collapsible">
+                <div class="dashboard-grid">
+                  <div class="tile"><div class="tile-value" id="preview-time">--:--</div><div class="tile-label">Current Time</div></div>
+                  <div class="tile"><div class="tile-value" id="preview-tz">--</div><div class="tile-label">Timezone</div></div>
+                </div>
+                <label>Theme:</label>
+                <div class="radio-group">
+                  <label class="radio-label"><input type="radio" name="clock_theme" value="classic"> Classic</label>
+                  <label class="radio-label"><input type="radio" name="clock_theme" value="digital"> Digital</label>
+                  <label class="radio-label"><input type="radio" name="clock_theme" value="flip"> Flip</label>
+                  <label class="radio-label"><input type="radio" name="clock_theme" value="mac"> Retro Mac</label>
+                </div>
+                <label class="checkbox-label"><input type="checkbox" name="date_display"> Display Date Below Time</label>
+              </div>
+              <p class="off-note">This screen is off. Turn it on to add it to the rotation and see its options.</p>
+            </div>
+
+            <div class="panel" id="panel-1">
+              <div class="sync-header"><label class="checkbox-label mt-0"><input type="checkbox" id="showCalendar" name="show_calendar"> Calendar Screen</label><span class="sync-badge hidden" id="sync-badge-1"></span></div>
+              <div id="calendarContent" class="collapsible">
+                <div class="dashboard-grid">
+                  <div class="tile"><div class="tile-value date-val" id="preview-date">--</div><div class="tile-label">Current Date</div></div>
+                  <div class="tile"><div class="tile-value" id="preview-hol">--</div><div class="tile-label">Holidays Loaded</div></div>
+                </div>
+                <label>Start Week On:</label>
+                <div class="radio-group">
+                  <label class="radio-label"><input type="radio" name="cal_start" value="mon"> Monday</label>
+                  <label class="radio-label"><input type="radio" name="cal_start" value="sun"> Sunday</label>
+                </div>
+                <label class="checkbox-label"><input type="checkbox" name="cal_hol"> Show National Holidays</label>
+                <label class="checkbox-label"><input type="checkbox" name="cal_min"> Minimalistic Mode (Hide grid)</label>
+              </div>
+              <p class="off-note">This screen is off. Turn it on to add it to the rotation and see its options.</p>
+            </div>
+
+            <div class="panel" id="panel-2">
+              <div class="sync-header"><label class="checkbox-label mt-0"><input type="checkbox" id="showWeather" name="show_weather"> Weather Screen</label><span class="sync-badge hidden" id="sync-badge-2"></span></div>
+              <div id="weatherContent" class="collapsible">
+                <div id="weather-no-data" class="no-data-tile">Weather data will be available after sync</div>
+                <div id="weather-grid" class="hidden">
+                    <div class="dashboard-grid">
+                      <div class="tile"><div class="tile-value" id="value-temp">--</div><div class="tile-label">Temperature</div></div>
+                      <div class="tile weather-extra-tile hidden" data-value-key="feels"><div class="tile-value" id="value-feels">--</div><div class="tile-label">Feels Like</div></div>
+                      <div class="tile weather-extra-tile hidden" data-value-key="humidity"><div class="tile-value" id="value-hum">--%</div><div class="tile-label">Humidity</div></div>
+                      <div class="tile weather-extra-tile hidden" data-value-key="wind"><div class="tile-value" id="value-wind">--</div><div class="tile-label">Wind Speed</div></div>
+                      <div class="tile weather-extra-tile hidden" data-value-key="precipitation"><div class="tile-value" id="value-precipitation">--</div><div class="tile-label">Precipitation</div></div>
+                      <div class="tile weather-extra-tile hidden" data-value-key="pressure"><div class="tile-value" id="value-pressure">--</div><div class="tile-label">Pressure</div></div>
+                      <div class="tile weather-extra-tile hidden" data-value-key="visibility"><div class="tile-value" id="value-visibility">--</div><div class="tile-label">Visibility</div></div>
+                    </div>
+                    <div class="update-footer" id="weather-upd">Last Update: --</div>
+                </div>
+                <label>Temperature Unit:</label>
+                <div class="radio-group">
+                  <label class="radio-label"><input type="radio" name="temp_unit" value="C"> °C</label>
+                  <label class="radio-label"><input type="radio" name="temp_unit" value="F"> °F</label>
+                </div>
+                <label class="checkbox-label"><input type="checkbox" name="round_temps"> Round Temperature Values</label>
+
+                <label>Layout:</label>
+                <div class="radio-group">
+                  <label class="radio-label"><input type="radio" name="weather_show_header" value="1" onchange="updateValueLimits('weather', 6)"> With Header (Location &amp; Time)</label>
+                  <label class="radio-label"><input type="radio" name="weather_show_header" value="0" onchange="updateValueLimits('weather', 6)"> No Header (more data)</label>
+                </div>
+                <label id="weatherValuesLabel">Extra Values (up to 6):</label>
+                <div class="radio-group" style="flex-wrap:wrap; row-gap:8px;">
+                  <label class="checkbox-label"><input type="checkbox" class="weather-val-chk" data-key="feels" name="wv_feels" onchange="updateValueLimits('weather', 6)"> Feels Like</label>
+                  <label class="checkbox-label"><input type="checkbox" class="weather-val-chk" data-key="humidity" name="wv_humidity" onchange="updateValueLimits('weather', 6)"> Humidity</label>
+                  <label class="checkbox-label"><input type="checkbox" class="weather-val-chk" data-key="wind" name="wv_wind" onchange="updateValueLimits('weather', 6)"> Wind Speed</label>
+                  <label class="checkbox-label"><input type="checkbox" class="weather-val-chk" data-key="precipitation" name="wv_precipitation" onchange="updateValueLimits('weather', 6)"> Precipitation Chance</label>
+                  <label class="checkbox-label"><input type="checkbox" class="weather-val-chk" data-key="pressure" name="wv_pressure" onchange="updateValueLimits('weather', 6)"> Pressure</label>
+                  <label class="checkbox-label"><input type="checkbox" class="weather-val-chk" data-key="visibility" name="wv_visibility" onchange="updateValueLimits('weather', 6)"> Visibility</label>
+                </div>
+                <hr>
+                <label class="checkbox-label"><input type="checkbox" id="customWeatherSyncChk"> Custom Data Sync</label>
+                <div id="customWeatherSyncFields" class="collapsible">
+                  <label class="mt-0">Custom Data Sync Interval (Mins):</label>
+                  <input type="number" min="1" id="customWeatherSyncInt" name="custom_weather_int_min">
+                </div>
+              </div>
+              <p class="off-note">This screen is off. Turn it on to add it to the rotation and see its options.</p>
+            </div>
+
+            <div class="panel" id="panel-3">
+              <div class="sync-header"><label class="checkbox-label mt-0"><input type="checkbox" id="showAQI" name="show_aqi"> Air Quality Screen</label><span class="sync-badge hidden" id="sync-badge-3"></span></div>
+              <div id="aqiContent" class="collapsible">
+                <div id="aqi-no-data" class="no-data-tile">Air quality data will be available after sync</div>
+                <div id="aqi-grid" class="hidden">
+                    <div class="dashboard-grid">
+                      <div class="tile"><div class="tile-value" id="value-aqi">--</div><div class="tile-label">AQI Index</div></div>
+                      <div class="tile aqi-extra-tile hidden" data-value-key="pm25"><div class="tile-value" id="value-pm25">-- <small>µg</small></div><div class="tile-label">PM 2.5</div></div>
+                      <div class="tile aqi-extra-tile hidden" data-value-key="pm10"><div class="tile-value" id="value-pm10">-- <small>µg</small></div><div class="tile-label">PM 10</div></div>
+                      <div class="tile aqi-extra-tile hidden" data-value-key="no2"><div class="tile-value" id="value-no2">-- <small>µg</small></div><div class="tile-label">Nitrogen Dioxide</div></div>
+                      <div class="tile aqi-extra-tile hidden" data-value-key="co"><div class="tile-value" id="value-co">-- <small>µg</small></div><div class="tile-label">Carbon Monoxide</div></div>
+                      <div class="tile aqi-extra-tile hidden" data-value-key="co2"><div class="tile-value" id="value-co2">-- <small>ppm</small></div><div class="tile-label">Carbon Dioxide</div></div>
+                      <div class="tile aqi-extra-tile hidden" data-value-key="so2"><div class="tile-value" id="value-so2">-- <small>µg</small></div><div class="tile-label">Sulphur Dioxide</div></div>
+                      <div class="tile aqi-extra-tile hidden" data-value-key="o3"><div class="tile-value" id="value-o3">-- <small>µg</small></div><div class="tile-label">Ozone</div></div>
+                      <div class="tile aqi-extra-tile hidden" data-value-key="dust"><div class="tile-value" id="value-dust">-- <small>µg</small></div><div class="tile-label">Dust</div></div>
+                      <div class="tile aqi-extra-tile hidden" data-value-key="uv"><div class="tile-value" id="value-uv">--</div><div class="tile-label">UV Index</div></div>
+                      <div class="tile aqi-extra-tile hidden" data-value-key="ch4"><div class="tile-value" id="value-ch4">-- <small>ppb</small></div><div class="tile-label">Methane</div></div>
+                    </div>
+                    <div class="update-footer" id="aqi-upd">Last Update: --</div>
+                </div>
+                <label>AQI Standard:</label>
+                <div class="radio-group">
+                  <label class="radio-label"><input type="radio" name="aqi_type" value="US"> US Standard</label>
+                  <label class="radio-label"><input type="radio" name="aqi_type" value="EU"> European Standard</label>
+                </div>
+                <p class='help-text mt-0'>EU: 0-100+ scale | US: 0-500 scale</p>
+
+                <label>Layout:</label>
+                <div class="radio-group">
+                  <label class="radio-label"><input type="radio" name="aqi_show_header" value="1" onchange="updateValueLimits('aqi', 6)"> With Header (Location &amp; Time)</label>
+                  <label class="radio-label"><input type="radio" name="aqi_show_header" value="0" onchange="updateValueLimits('aqi', 6)"> No Header (more data)</label>
+                </div>
+                <label id="aqiValuesLabel">Extra Values (up to 6):</label>
+                <div class="radio-group" style="flex-wrap:wrap; row-gap:8px;">
+                  <label class="checkbox-label"><input type="checkbox" class="aqi-val-chk" data-key="pm25" name="av_pm25" onchange="updateValueLimits('aqi', 6)"> PM 2.5</label>
+                  <label class="checkbox-label"><input type="checkbox" class="aqi-val-chk" data-key="pm10" name="av_pm10" onchange="updateValueLimits('aqi', 6)"> PM 10</label>
+                  <label class="checkbox-label"><input type="checkbox" class="aqi-val-chk" data-key="no2" name="av_no2" onchange="updateValueLimits('aqi', 6)"> Nitrogen Dioxide</label>
+                  <label class="checkbox-label"><input type="checkbox" class="aqi-val-chk" data-key="co" name="av_co" onchange="updateValueLimits('aqi', 6)"> Carbon Monoxide</label>
+                  <label class="checkbox-label"><input type="checkbox" class="aqi-val-chk" data-key="co2" name="av_co2" onchange="updateValueLimits('aqi', 6)"> Carbon Dioxide</label>
+                  <label class="checkbox-label"><input type="checkbox" class="aqi-val-chk" data-key="so2" name="av_so2" onchange="updateValueLimits('aqi', 6)"> Sulphur Dioxide</label>
+                  <label class="checkbox-label"><input type="checkbox" class="aqi-val-chk" data-key="o3" name="av_o3" onchange="updateValueLimits('aqi', 6)"> Ozone</label>
+                  <label class="checkbox-label"><input type="checkbox" class="aqi-val-chk" data-key="dust" name="av_dust" onchange="updateValueLimits('aqi', 6)"> Dust</label>
+                  <label class="checkbox-label"><input type="checkbox" class="aqi-val-chk" data-key="uv" name="av_uv" onchange="updateValueLimits('aqi', 6)"> UV Index</label>
+                  <label class="checkbox-label"><input type="checkbox" class="aqi-val-chk" data-key="ch4" name="av_ch4" onchange="updateValueLimits('aqi', 6)"> Methane</label>
+                </div>
+                <hr>
+                <label class="checkbox-label"><input type="checkbox" id="customAqiSyncChk"> Custom Data Sync</label>
+                <div id="customAqiSyncFields" class="collapsible">
+                  <label class="mt-0">Custom Data Sync Interval (Mins):</label>
+                  <input type="number" min="1" id="customAqiSyncInt" name="custom_aqi_int_min">
+                </div>
+              </div>
+              <p class="off-note">This screen is off. Turn it on to add it to the rotation and see its options.</p>
+            </div>
+
+            <div class="panel" id="panel-4">
+              <div class="sync-header"><label class="checkbox-label mt-0"><input type="checkbox" id="showDaylight" name="show_daylight"> Daylight Screen</label><span class="sync-badge hidden" id="sync-badge-4"></span></div>
+              <div id="daylightContent" class="collapsible">
+                <div id="daylight-no-data" class="no-data-tile">Daylight data will be available after sync</div>
+                <div id="daylight-grid" class="hidden">
+                    <div class="dashboard-grid">
+                      <div class="tile"><div class="tile-value" id="val-sunrise">--:--</div><div class="tile-label">Sunrise</div></div>
+                      <div class="tile"><div class="tile-value" id="val-sunset">--:--</div><div class="tile-label">Sunset</div></div>
+                      <div class="tile"><div class="tile-value" id="val-noon">--:--</div><div class="tile-label">Solar Noon</div></div>
+                      <div class="tile"><div class="tile-value" id="val-length">--</div><div class="tile-label">Day Length</div></div>
+                    </div>
+                </div>
+                <label class="checkbox-label"><input type="checkbox" name="daylight_min"> Minimalistic Mode (Hide timeline)</label>
+              </div>
+              <p class="off-note">This screen is off. Turn it on to add it to the rotation and see its options.</p>
+            </div>
+
+            <div class="panel" id="panel-5">
+              <div class="sync-header"><label class="checkbox-label mt-0"><input type="checkbox" id="showMoon" name="show_moon"> Moon Screen</label><span class="sync-badge hidden" id="sync-badge-5"></span></div>
+              <div id="moonContent" class="collapsible">
+                <div id="moon-no-data" class="no-data-tile">Moon data will be available after sync</div>
+                <div id="moon-grid" class="hidden">
+                    <div class="dashboard-grid">
+                      <div class="tile"><div class="tile-value" id="val-moon-phase">--</div><div class="tile-label">Phase</div></div>
+                      <div class="tile"><div class="tile-value" id="val-moon-illum">--%</div><div class="tile-label">Illumination</div></div>
+                      <div class="tile"><div class="tile-value" id="val-moon-rise">--:--</div><div class="tile-label">Moonrise</div></div>
+                      <div class="tile"><div class="tile-value" id="val-moon-set">--:--</div><div class="tile-label">Moonset</div></div>
+                    </div>
+                </div>
+                <label class="checkbox-label"><input type="checkbox" name="moon_min"> Minimalistic Mode (Hide stats & timeline)</label>
+              </div>
+              <p class="off-note">This screen is off. Turn it on to add it to the rotation and see its options.</p>
+            </div>
+
+            <div class="panel" id="panel-6">
+              <div class="sync-header"><label class="checkbox-label mt-0"><input type="checkbox" id="showIss" name="show_iss"> ISS Tracker Screen</label><span class="sync-badge hidden" id="sync-badge-6"></span></div>
+              <div id="issContent" class="collapsible">
+                <div id="iss-no-data" class="no-data-tile">ISS data will be available after sync</div>
+                <div id="iss-grid" class="hidden">
+                    <div class="dashboard-grid">
+                      <div class="tile"><div class="tile-value" id="val-iss-over">--</div><div class="tile-label">Currently Over</div></div>
+                      <div class="tile"><div class="tile-value" id="val-iss-alt">--</div><div class="tile-label">Altitude</div></div>
+                      <div class="tile"><div class="tile-value" id="val-iss-speed">--</div><div class="tile-label">Speed</div></div>
+                      <div class="tile"><div class="tile-value" id="val-iss-dist">--</div><div class="tile-label">Distance From You</div></div>
+                    </div>
+                </div>
+                <label>Display Mode:</label>
+                <div class="radio-group">
+                  <label class="radio-label"><input type="radio" name="iss_mode" value="map"> Map (world map with orbit)</label>
+                  <label class="radio-label"><input type="radio" name="iss_mode" value="text"> Text (minimalistic)</label>
+                </div>
+                <label>Display Units:</label>
+                <div class="radio-group">
+                  <label class="radio-label"><input type="radio" name="iss_units" value="kilometers"> Kilometers (km, km/h)</label>
+                  <label class="radio-label"><input type="radio" name="iss_units" value="miles"> Miles (mi, mph)</label>
+                </div>
+                <p class="help-text mt-0">The position keeps moving along the predicted orbit between syncs.</p>
+                <hr>
+                <label class="checkbox-label"><input type="checkbox" id="customIssSyncChk"> Custom Data Sync</label>
+                <div id="customIssSyncFields" class="collapsible">
+                  <label class="mt-0">Custom Data Sync Interval (Mins):</label>
+                  <input type="number" min="1" id="customIssSyncInt" name="custom_iss_int_min">
+                </div>
+              </div>
+              <p class="off-note">This screen is off. Turn it on to add it to the rotation and see its options.</p>
+            </div>
+
+            <div class="panel" id="panel-7">
+              <div class="sync-header"><label class="checkbox-label mt-0"><input type="checkbox" id="showFlight" name="show_flight"> Flight Radar Screen</label><span class="sync-badge hidden" id="sync-badge-7"></span></div>
+              <div id="flightContent" class="collapsible">
+                <div id="flight-no-data" class="no-data-tile">Flight data will be available after sync</div>
+                <div id="flight-grid" class="hidden">
+                    <div class="dashboard-grid">
+                      <div class="tile"><div class="tile-value" id="flight-count">--</div><div class="tile-label">Aircraft Nearby</div></div>
+                      <div class="tile"><div class="tile-value" id="flight-closest">--</div><div class="tile-label">Closest Aircraft</div></div>
+                    </div>
+                </div>
+                <label>Radar Mode:</label>
+                <div class="radio-group">
+                  <label class="radio-label"><input type="radio" name="flight_mode" id="flightModeClosest" value="closest"> Closest Aircraft</label>
+                  <label class="radio-label"><input type="radio" name="flight_mode" id="flightModeRadar" value="radar"> Radar (multiple aircraft)</label>
+                </div>
+                <label>Search Radius (nm):</label><input type="number" min="1" name="flight_radius_nm">
+                <label>Display Units:</label>
+                <div class="radio-group">
+                  <label class="radio-label"><input type="radio" name="flight_units" value="aviation"> Aviation (kt / ft)</label>
+                  <label class="radio-label"><input type="radio" name="flight_units" value="metric"> Metric (km/h / m)</label>
+                </div>
+                <div id="flightPrimaryGroup" class="collapsible">
+                  <label>Primary Info (shown right under the radar icon):</label>
+                  <div class="radio-group" style="flex-wrap:wrap; row-gap:8px;">
+                    <label class="radio-label"><input type="radio" name="flight_primary_info" value="callsign"> Callsign</label>
+                    <label class="radio-label"><input type="radio" name="flight_primary_info" value="altitude"> Altitude</label>
+                    <label class="radio-label"><input type="radio" name="flight_primary_info" value="velocity"> Velocity</label>
+                    <label class="radio-label"><input type="radio" name="flight_primary_info" value="distance"> Distance</label>
+                    <label class="radio-label"><input type="radio" name="flight_primary_info" value="track"> Track (°)</label>
+                    <label class="radio-label"><input type="radio" name="flight_primary_info" value="type"> Type</label>
+                    <label class="radio-label"><input type="radio" name="flight_primary_info" value="route"> Route</label>
+                  </div>
+                </div>
+                <div id="flightSecondaryGroup" class="collapsible">
+                  <label>Secondary Info (shown below the primary line):</label>
+                  <div class="radio-group" style="flex-wrap:wrap; row-gap:8px;">
+                    <label class="radio-label"><input type="radio" name="flight_secondary_info" value="none"> None</label>
+                    <label class="radio-label"><input type="radio" name="flight_secondary_info" value="altitude"> Altitude</label>
+                    <label class="radio-label"><input type="radio" name="flight_secondary_info" value="velocity"> Velocity</label>
+                    <label class="radio-label"><input type="radio" name="flight_secondary_info" value="distance"> Distance</label>
+                    <label class="radio-label"><input type="radio" name="flight_secondary_info" value="track"> Track (°)</label>
+                    <label class="radio-label"><input type="radio" name="flight_secondary_info" value="type"> Type</label>
+                    <label class="radio-label"><input type="radio" name="flight_secondary_info" value="route"> Route</label>
+                  </div>
+                </div>
+                <label class="checkbox-label"><input type="checkbox" name="hide_empty_flight"> Hide empty screen</label>
+                <p class="help-text mt-0">Screen is excluded from rotation when no aircraft are found nearby.</p>
+                <hr>
+                <label class="checkbox-label"><input type="checkbox" id="customFlightSyncChk"> Custom Data Sync</label>
+                <div id="customFlightSyncFields" class="collapsible">
+                  <label class="mt-0">Custom Data Sync Interval (Mins):</label>
+                  <input type="number" min="1" id="customFlightSyncInt" name="custom_flight_int_min">
+                </div>
+              </div>
+              <p class="off-note">This screen is off. Turn it on to add it to the rotation and see its options.</p>
+            </div>
+
+            <div class="panel" id="panel-8">
+              <div class="sync-header"><label class="checkbox-label mt-0"><input type="checkbox" id="showPopulation" name="show_population"> Population Screen</label><span class="sync-badge hidden" id="sync-badge-8"></span></div>
+              <div id="popContent" class="collapsible">
+                <div id="pop-no-data" class="no-data-tile">Population data will be available after sync</div>
+                <div id="pop-grid" class="hidden">
+                    <div class="dashboard-grid">
+                      <div class="tile pop-wld-tile"><div class="tile-value" id="val-pop-wld">--</div><div class="tile-label" id="lbl-pop-wld">World Population</div></div>
+                      <div class="tile pop-wld-tile"><div class="tile-value" id="val-pop-wld-gr">--</div><div class="tile-label">World Growth</div></div>
+                      <div class="tile pop-ctr-tile"><div class="tile-value" id="val-pop-ctr">--</div><div class="tile-label" id="lbl-pop-ctr">CTR Population</div></div>
+                      <div class="tile pop-ctr-tile"><div class="tile-value" id="val-pop-ctr-gr">--</div><div class="tile-label" id="lbl-pop-ctr-gr">CTR Growth</div></div>
+                    </div>
+                </div>
+                <label class="checkbox-label"><input type="checkbox" id="popWldChk" name="pop_show_world"> Track World Population</label>
+                <label class="checkbox-label"><input type="checkbox" id="popCtrChk" name="pop_show_country"> Track Country Population</label>
+              </div>
+              <p class="off-note">This screen is off. Turn it on to add it to the rotation and see its options.</p>
+            </div>
+
+            <div class="panel" id="panel-9">
+              <div class="sync-header"><label class="checkbox-label mt-0"><input type="checkbox" id="showStock" name="show_stock"> Stock Tracking Screen</label><span class="sync-badge hidden" id="sync-badge-9"></span></div>
+              <div id="stockContent" class="collapsible">
+                <div id="stock-no-data" class="no-data-tile">Stock data will be available after sync</div>
+                <div id="stock-grid" class="hidden">
+                    <div class="dashboard-grid">
+                      <div class="tile"><div class="tile-value" id="stock-price">--</div><div class="tile-label">PRICES</div></div>
+                      <div class="tile"><div class="tile-value" id="stock-change">--</div><div class="tile-label">24H CHANGE</div></div>
+                    </div>
+                    <div class="update-footer" id="stock-upd">Last Update: --</div>
+                </div>
+                <div id="stock-list-container"></div>
+                <button type="button" class="btn-blue" onclick="addStockRow()">+ Add Stock / ETF</button>
+                <label class="checkbox-label"><input type="checkbox" name="stock_fn"> Display Full Company Name</label>
+                <hr>
+                <label class="checkbox-label"><input type="checkbox" id="customStockSyncChk"> Custom Data Sync</label>
+                <div id="customStockSyncFields" class="collapsible">
+                  <label class="mt-0">Custom Data Sync Interval (Mins):</label>
+                  <input type="number" min="1" id="customStockSyncInt" name="custom_stock_int_min">
+                </div>
+              </div>
+              <p class="off-note">This screen is off. Turn it on to add it to the rotation and see its options.</p>
+            </div>
+
+            <div class="panel" id="panel-10">
+              <div class="sync-header"><label class="checkbox-label mt-0"><input type="checkbox" id="showCrypto" name="show_crypto"> Crypto Tracking Screen</label><span class="sync-badge hidden" id="sync-badge-10"></span></div>
+              <div id="cryptoContent" class="collapsible">
+                <div id="crypto-no-data" class="no-data-tile">Crypto data will be available after sync</div>
+                <div id="crypto-grid" class="hidden">
+                    <div class="dashboard-grid">
+                      <div class="tile"><div class="tile-value" id="crypto-price">--</div><div class="tile-label">PRICES</div></div>
+                      <div class="tile"><div class="tile-value" id="crypto-change">--</div><div class="tile-label">24H CHANGE</div></div>
+                    </div>
+                    <div class="update-footer" id="crypto-upd">Last Update: --</div>
+                </div>
+                <div id="crypto-list-container"></div>
+                <button type="button" class="btn-blue" onclick="addCryptoRow()">+ Add Cryptocurrency</button>
+                <label class="checkbox-label"><input type="checkbox" name="crypto_fn"> Display Full Coin Name</label>
+                <hr>
+                <label class="checkbox-label"><input type="checkbox" id="customCryptoSyncChk"> Custom Data Sync</label>
+                <div id="customCryptoSyncFields" class="collapsible">
+                  <label class="mt-0">Custom Data Sync Interval (Mins):</label>
+                  <input type="number" min="1" id="customCryptoSyncInt" name="custom_crypto_int_min">
+                </div>
+              </div>
+              <p class="off-note">This screen is off. Turn it on to add it to the rotation and see its options.</p>
+            </div>
+
+            <div class="panel" id="panel-11">
+              <div class="sync-header"><label class="checkbox-label mt-0"><input type="checkbox" id="showCurrency" name="show_currency"> Currency Exchange Screen</label><span class="sync-badge hidden" id="sync-badge-11"></span></div>
+              <div id="currencyContent" class="collapsible">
+                <div id="currency-no-data" class="no-data-tile">Currency data will be available after sync</div>
+                <div id="currency-grid" class="hidden">
+                    <div class="dashboard-grid">
+                      <div class="tile"><div class="tile-value" id="currency-base-val">--</div><div class="tile-label">BASE</div></div>
+                      <div class="tile"><div class="tile-value" id="currency-target-val">--</div><div class="tile-label">EXCHANGE RATE</div></div>
+                    </div>
+                    <div class="update-footer" id="currency-upd">Last Update: --</div>
+                </div>
+                <div id="currency-list-container"></div>
+                <button type="button" class="btn-blue" onclick="addCurrencyRow()">+ Add Currency Pair</button>
+                <label class="checkbox-label"><input type="checkbox" name="currency_fn"> Display Full Currency Name</label>
+                <hr>
+                <label class="checkbox-label"><input type="checkbox" id="customCurrencySyncChk"> Custom Data Sync</label>
+                <div id="customCurrencySyncFields" class="collapsible">
+                  <label class="mt-0">Custom Data Sync Interval (Mins):</label>
+                  <input type="number" min="1" id="customCurrencySyncInt" name="custom_currency_int_min">
+                </div>
+              </div>
+              <p class="off-note">This screen is off. Turn it on to add it to the rotation and see its options.</p>
+            </div>
+
+            <div class="panel" id="panel-12">
+              <label class="checkbox-label mt-0"><input type="checkbox" id="showPc" name="show_pc"> PC Monitoring Screen</label>
+              <div id="pcContent" class="collapsible">
+                <div id="pc-no-data" class="no-data-tile">PC data will be available after sync</div>
+                <div id="pc-grid" class="hidden">
+                  <div class="dashboard-grid">
+                    <div class="tile"><div class="tile-value" id="remote-pc-cpu">--%</div><div class="tile-label">CPU Usage</div></div>
+                    <div class="tile"><div class="tile-value" id="remote-pc-ram">--%</div><div class="tile-label">RAM Usage</div></div>
+                    <div class="tile"><div class="tile-value" id="remote-pc-disk">--%</div><div class="tile-label">Disk Usage</div></div>
+                    <div class="tile"><div class="tile-value" id="remote-pc-net">-- KB/s</div><div class="tile-label">Download</div></div>      
+                  </div>
+                </div>
+                <label class="checkbox-label"><input type="checkbox" name="hide_empty_pc"> Hide empty screen</label>
+                <p class="help-text mt-0">Screen is excluded from rotation when there is no data.</p>
+              </div>
+              <p class="off-note">This screen is off. Turn it on to add it to the rotation and see its options.</p>
+            </div>
+
+            <div class="panel" id="panel-13">
+              <label class="checkbox-label mt-0"><input type="checkbox" id="showMedia" name="show_media"> PC Media Screen</label>
+              <div id="mediaContent" class="collapsible">
+                <div id="media-no-data" class="no-data-tile">Media data will be available after sync and/or when media is played</div>
+                <div id="media-grid" class="hidden">
+                  <div class="dashboard-grid">
+                    <div class="tile"><div class="tile-value" id="settings-media-status">Stopped</div><div class="tile-label">Status</div></div>
+                    <div class="tile"><div class="tile-value" id="settings-media-name">No Media</div><div class="tile-label">Track</div></div>
+                    <div class="tile"><div class="tile-value" id="settings-media-author">Unknown</div><div class="tile-label">Author</div></div>
+                    <div class="tile"><div class="tile-value" id="settings-media-album">Unknown</div><div class="tile-label">Album</div></div>
+                  </div>
+                </div>
+                <label class="checkbox-label"><input type="checkbox" name="hide_empty_media"> Hide empty screen</label>
+                <p class="help-text mt-0">Screen is excluded from rotation when there is no data.</p>
+              </div>
+              <p class="off-note">This screen is off. Turn it on to add it to the rotation and see its options.</p>
+            </div>
+<div class="panel" id="panel-16">
+<label class="checkbox-label mt-0"><input type="checkbox" id="showGame" name="show_game"> Game Screen</label>
+<div id="gameContent" class="collapsible">
+<p class="help-text">Frames per second, processor and graphics card while a game is running. Works on Windows, nothing is put into the game.</p>
+<div class="dashboard-grid"><div class="tile"><div class="tile-value" id="game-name">No game</div><div class="tile-label">Running now</div></div>
+<div class="tile"><div class="tile-value" id="game-fps">--</div><div class="tile-label">FPS</div></div></div>
+<div id="fps-permission" class="hidden"><p class="help-text" id="fps-note"></p><button type="button" id="allow-fps">Allow FPS</button></div>
+<label class="checkbox-label"><input type="checkbox" name="auto_game"> Open when a game starts</label>
+<p class="help-text mt-0">Stays on while you play, then Tinytosh goes back to the screen it was showing before. Without a game this screen is left out of the rotation.</p>
+</div>
+<p class="off-note">This screen is off. Turn it on to add it to the rotation and see its options.</p>
+</div>
+<div class="panel" id="panel-17">
+<label class="checkbox-label mt-0"><input type="checkbox" id="showVideo" name="show_video"> Video Screen</label>
+<div id="videoContent" class="collapsible">
+<p class="help-text">The clock, with the title and how much is left of the film or video you are watching. Works on Windows with browsers and players that show up in the volume flyout.</p>
+<label class="checkbox-label"><input type="checkbox" name="auto_video"> Open when a video starts</label>
+<p class="help-text mt-0">Stays on while it plays, then Tinytosh goes back to the screen it was showing before. Without a video this screen is left out of the rotation.</p>
+</div>
+<p class="off-note">This screen is off. Turn it on to add it to the rotation and see its options.</p>
+</div>
+<div class="panel" id="panel-18">
+<label class="checkbox-label mt-0"><input type="checkbox" id="showHello" name="show_hello"> Hello Screen</label>
+<div id="helloContent" class="collapsible">
+<p class="help-text">The classic Macintosh greeting. Once it is on the screen it stays there: the rotation waits until you use the button or pick another screen. A game or video that opens by itself comes back to it when it ends.</p>
+</div>
+<p class="off-note">This screen is off. Turn it on to add it to the screens you can pick and see its options.</p>
+</div>
+<div class="panel" id="panel-15">
+<label class="checkbox-label mt-0"><input type="checkbox" id="showVisualizer" name="show_visualizer"> Visualizer Screen</label>
+<div id="visualizerContent" class="collapsible">
+<p class="help-text">Moves to whatever this PC is playing. Only the sound levels go to Tinytosh, nothing is recorded. Works on Windows.</p>
+<label>Style:</label><div class="radio-group"><label class="radio-label"><input type="radio" name="viz_style" value="bars"> Bars</label><label class="radio-label"><input type="radio" name="viz_style" value="mirror"> Mirror</label><label class="radio-label"><input type="radio" name="viz_style" value="wave"> Wave</label><label class="radio-label"><input type="radio" name="viz_style" value="ring"> Ring</label><label class="radio-label"><input type="radio" name="viz_style" value="dots"> Dots</label><label class="radio-label"><input type="radio" name="viz_style" value="scope"> Oscilloscope</label></div>
+<label>Detail:</label><div class="radio-group"><label class="radio-label"><input type="radio" name="viz_bars" value="16"> 16 bars</label><label class="radio-label"><input type="radio" name="viz_bars" value="32"> 32 bars</label><label class="radio-label"><input type="radio" name="viz_bars" value="64"> 64 bars</label></div>
+<label class="checkbox-label"><input type="checkbox" name="viz_peaks"> Falling peaks</label><label class="checkbox-label"><input type="checkbox" name="viz_symmetric"> Symmetric, bass in the middle</label>
+<label for="viz_sensitivity">Sensitivity:</label><input type="range" id="viz_sensitivity" name="viz_sensitivity" min="0" max="100">
+<label for="viz_smooth">Smoothness:</label><input type="range" id="viz_smooth" name="viz_smooth" min="0" max="100">
+<label class="checkbox-label"><input type="checkbox" name="viz_auto_gain"> Adjust to the volume automatically</label>
+<label class="checkbox-label"><input type="checkbox" name="auto_visualizer"> Open when music starts</label>
+<p class="help-text mt-0">Stays on while it plays, then Tinytosh goes back to the screen it was showing before. Videos open the Video screen first, if that is on.</p>
+<label class="checkbox-label"><input type="checkbox" name="hide_empty_visualizer"> Hide when it is quiet</label>
+<p class="help-text mt-0">Goes back to the clock a few seconds after the sound ends, and is left out of the rotation until there is sound again.</p>
+</div>
+<p class="off-note">This screen is off. Turn it on to add it to the rotation and see its options.</p>
+</div>
+</div>
+</div>
+<div class="page" data-page="settings">
+<section class="setting"><h2>Data and time</h2><div>
+
+            <label>Data Sync Interval (Mins):</label><input type="number" name="refresh_min" value="15">
+            
+            <label>Time Format:</label>
+            <div class="radio-group">
+              <label class="radio-label"><input type="radio" name="time_format" value="24"> 24-Hour</label>
+              <label class="radio-label"><input type="radio" name="time_format" value="12"> 12-Hour</label>
+            </div>
+            <p class='help-text'>Format affects both the OLED display and this app.</p>
+
+            </div></section>
+<section class="setting"><h2>Screen rotation</h2><div><label class="checkbox-label"><input type="checkbox" id="autoCycle" name="auto_cycle"> Cycle Screens Automatically</label>
+            <p class="help-text">If disabled, screens will only change when you press the button.</p>
+            
+            <label>Screen Cycle Interval (Secs):</label><input type="number" id="screenIntInput" name="screen_int" value="5">
+
+            <label class="anim-label">Active Animations:</label>
+            <p class="help-text anim-help">If 'None' is unchecked, select which animations to cycle through.</p>
+            <input type="hidden" id="finalMask" name="anim_mask" value="0">
+            <div class="anim-grid">
+              <label class="anim-item"><input type="checkbox" id="animNone">None</label>
+              <label class="anim-item"><input type="checkbox" class="anim-chk" value="2">Slide Horizontal</label>
+              <label class="anim-item"><input type="checkbox" class="anim-chk" value="4">Slide Vertical</label>
+              <label class="anim-item"><input type="checkbox" class="anim-chk" value="8">Dissolve (Noise)</label>
+              <label class="anim-item"><input type="checkbox" class="anim-chk" value="16">Curtain Open</label>
+              <label class="anim-item"><input type="checkbox" class="anim-chk" value="32">Venetian Blinds</label>
+            </div>
+
+            </div></section>
+<section class="setting"><h2>Location</h2><div>
+            <div class="sync-header"><label class="checkbox-label mt-0"><input type="checkbox" id="autoDetect" name="auto_detect"> Detect Location Automatically (IP)</label><span class="sync-badge hidden" id="sync-badge-location"></span></div>
+            <p class='help-text mt-0'>Uses your IP address to determine city, coordinates, and timezone.</p>
+            <fieldset id="manualFields" class="collapsible">
+              <legend>Manual Location Entry</legend>
+              <label>City Name:</label><input type="text" name="city">
+              <div class="dashboard-grid mt-0">
+                <div><label class="mt-0">Latitude:</label><input type="number" step="any" name="latitude"></div>
+                <div><label class="mt-0">Longitude:</label><input type="number" step="any" name="longitude"></div>
+              </div>
+              <div class="dashboard-grid mt-0">
+                <div><label class="mt-0">Country:</label><select name="country_code"></select></div>
+                <div><label class="mt-0">Timezone:</label><select name="timezone" id="tz-select"><option value="UTC">UTC</option></select></div>
+              </div>
+            </fieldset>
+
+            </div></section>
+<section class="setting"><h2>Night mode</h2><div>
+            <label class="checkbox-label mt-0"><input type="checkbox" id="nightMode" name="night_mode"> Enable Night Mode</label>
+            <p class='help-text mt-0'>Set a quiet schedule to pause animations, dim the screen, or save API calls.</p>
+            <fieldset id="nightFields" class="collapsible">
+              <legend>Night Schedule</legend>
+              
+              <label class="mt-0">Screen Action:</label>
+              <select name="night_action" id="nightActionSelect" style="margin-top: 8px;">
+                <option value="0">No Visual Change</option>
+                <option value="1">Dim Display</option>
+                <option value="2">Turn Display Off</option>
+                <option value="3">Dim then Turn Off</option>
+              </select>
+
+              <div id="dimStartContainer" style="display: none;">
+                <label>Dim Start Time:</label><input type="time" name="night_dim_start">
+              </div>
+
+              <div class="dashboard-grid">
+                <div><label class="mt-0">Start Time:</label><input type="time" name="night_start"></div>
+                <div><label class="mt-0">End Time:</label><input type="time" name="night_end"></div>
+              </div>
+            </fieldset>
+          </div></section>
+<section class="setting"><h2>App colors</h2><div>
+
+            <p class="help-text mt-0">Recolors this app. The standard look follows the light or dark mode of your PC.</p>
+            <div class="dashboard-grid mt-0">
+              <div><label class="mt-0">App Background:</label><input type="color" name="theme_bg" id="theme_bg" value="#000000"></div>
+              <div><label class="mt-0">Surface / Panels:</label><input type="color" name="theme_card" id="theme_card" value="#111111"></div>
+              <div><label class="mt-0">Primary Accent (Highlights):</label><input type="color" name="theme_accent" id="theme_accent" value="#ffffff"></div>
+              <div><label class="mt-0">Main Text:</label><input type="color" name="theme_text" id="theme_text" value="#ffffff"></div>
+            </div>
+
+            <button type="button" id="reset-colors" class="btn-secondary">Use standard colors</button></div></section>
+<section class="setting"><h2>Hardware</h2><div>
+            <div class="dashboard-grid mt-0">
+              <div>
+                <label class="mt-0">I2C SDA Pin:</label>
+                <select name="sda_pin" class="hw-pin"></select>
+              </div>
+              <div>
+                <label class="mt-0">I2C SCL Pin:</label>
+                <select name="scl_pin" class="hw-pin"></select>
+              </div>
+            </div>
+            <label class="checkbox-label mt-0"><input type="checkbox" name="button_enabled"> Button on Tinytosh works</label>
+            <p class="help-text mt-0">Turn it off to ignore touches, for example when Tinytosh sits where it gets bumped. You can still change screens here. Applies at once.</p>
+            <label>Button Type:</label>
+            <div class="radio-group">
+              <label class="radio-label"><input type="radio" name="button_type" value="touch"> Touch Button</label>
+              <label class="radio-label"><input type="radio" name="button_type" value="switch"> Switch Button</label>
+            </div>
+            <label>Button GPIO Pin:</label>
+            <select name="button_pin" class="hw-pin"></select>
+            <p class="help-text mt-0">Reboot Tinytosh to apply any hardware pin changes.</p>
+          </div></section>
+
+</div>
+<div id="save-bar"><span id="save-note"></span><button type="button" id="save-settings-btn">Save and apply</button></div>
+</div>
+</form>
+
+<div class="page" data-page="status">
+<section id="api-panel">
+<div class="panel-header-flex"><h2>Online services</h2><button type="button" id="api-check-all" class="btn-secondary">Check all</button></div>
+<p class="help-text">Tests every service with a real request from this PC. <span id="api-summary"></span></p>
+<div id="api-list"></div>
+</section>
+<section class="hidden" id="logs-panel">
+<div class="panel-header-flex"><h2>Device</h2><div class="panel-header-actions">
+<button type="button" id="toggle-logs-btn" class="btn-secondary">Start</button>
+<button type="button" id="clear-logs-btn" class="btn-secondary">Clear</button>
+<button type="button" id="restart-btn" class="btn-secondary" data-command="restart">Restart Tinytosh</button></div></div>
+<p class="help-text"><span id="device-port-text"></span> · <span id="device-id-text"></span>. Start the log to see what Tinytosh is doing.</p>
+<div id="log-container" class="log-container hidden"></div>
+</section>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,55 @@
+[package]
+name = "tinytosh-pc"
+version = "3.2.0"
+description = "Tinytosh PC"
+authors = ["UladzimirHitsarau"]
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "tinytosh_bridge_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-ico"] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sysinfo = "0.32"
+serialport = "4.6"
+tauri-plugin-shell = "2"
+ureq = "2.12"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+mac_address = "1.1.8"
+any_ascii = "0.3"
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-autostart = "2"
+tauri-plugin-single-instance = "2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+mediaremote-rs = "0.2.0"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+nowhear = "0.2.0"
+futures = "0.3"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = [
+    "Foundation", "Foundation_Collections", "Media", "Media_Control",
+    "Win32_Foundation", "Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Win32_Security", "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage", "Win32_System_Diagnostics_Etw", "Win32_System_LibraryLoader", "Win32_System_Performance",
+    "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_System_Time", "Win32_System_Variant",
+    "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+# Smaller download, and no paths from the build machine in the program
+strip = true
