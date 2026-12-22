@@ -28,7 +28,7 @@ class UsbLink {
 public:
     static const int PROTOCOL_VERSION = 3;
     // Shown in the app, which offers to install the firmware it carries when this is older
-    static constexpr const char* FIRMWARE_VERSION = "3.3.0";
+    static constexpr const char* FIRMWARE_VERSION = "3.3.1";
 
     static void begin();
     static String deviceId();

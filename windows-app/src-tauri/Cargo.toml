@@ -1,6 +1,6 @@
 [package]
 name = "tinytosh-pc"
-version = "3.3.0"
+version = "3.3.1"
 description = "Tinytosh PC"
 authors = ["UladzimirHitsarau"]
 edition = "2021"

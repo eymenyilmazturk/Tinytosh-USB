@@ -32,7 +32,7 @@ Removed: Wi-Fi, the web panel and the Bambu Lab printer screen.
 
 ## Install
 
-1. Download `TinytoshPC_3.3.0_x64-setup.exe` from **[Releases](../../releases)** and run it.
+1. Download `TinytoshPC_3.3.1_x64-setup.exe` from **[Releases](../../releases)** and run it.
 2. Plug Tinytosh in and click **Install firmware** on the Overview page.
 
 Later versions of the app offer to update the firmware the same way. Your settings stay, unless you turn on

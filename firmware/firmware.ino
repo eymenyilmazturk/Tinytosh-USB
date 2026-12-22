@@ -43,7 +43,12 @@ void handlePcCommand(const String& command);
 // Service Instances
 ConfigManager configManager(PREF_NAMESPACE);
 DisplayService displayService(128, 64, -1);
-HardwareService hardwareService(handleSingleClick, handleDoubleClick, handleLongPress);
+// The button can be turned off. The PC app's buttons call the same handlers, and always work.
+HardwareService hardwareService(
+  [] { if (appState.config.button_enabled) handleSingleClick(); },
+  [] { if (appState.config.button_enabled) handleDoubleClick(); },
+  [] { if (appState.config.button_enabled) handleLongPress(); }
+);
 TimeService timeService;
 CalendarService calendarService;
 WeatherService weatherService;
@@ -78,7 +83,6 @@ const unsigned long VISUALIZER_PREVIEW_HOLD_MS = 3000;
 // Core Application Logic
 
 void handleScreenNavigation(bool goToPrevious) {
-  if (!appState.config.button_enabled) return;
   int activeAction = TimeService::getActiveNightAction(appState.config);
   bool wasScreenOff = nightModeService.wasScreenOff(activeAction);
 
@@ -113,7 +117,6 @@ void handleDoubleClick() {
 }
 
 void handleLongPress() {
-  if (!appState.config.button_enabled) return;
   appState.config.screen_auto_cycle = !appState.config.screen_auto_cycle;
 
   if (appState.config.screen_auto_cycle) {
