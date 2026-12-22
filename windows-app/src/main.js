@@ -1398,6 +1398,101 @@ async function saveSettings() {
     return saved;
 }
 
+
+// Firmware: the app carries it and writes it to Tinytosh over the same USB cable
+
+const FIRMWARE_RESULT_MS = 4000;    // how long the outcome stays readable
+const FIRMWARE_ERROR_MS = 20000;
+const ERASE_CONFIRM_MS = 5000;
+
+let firmwareBusy = false;           // installing, or showing how that went
+let eraseArmedUntil = 0;
+let firmwareErrorUntil = 0;
+
+async function refreshFirmware() {
+    const section = document.getElementById("firmware-section");
+    const text = document.getElementById("fw-text");
+    const btn = document.getElementById("fw-btn");
+    if (!section || firmwareBusy || Date.now() < Math.max(eraseArmedUntil, firmwareErrorUntil)) return;
+    try {
+        const fw = await invoke("firmware_status");
+        const port = fw.port || document.getElementById("port-select")?.value || "";
+        const hasPort = port && port !== "No Ports Found";
+        section.classList.toggle("offer", fw.offer !== "");
+        btn.dataset.port = hasPort ? port : "";
+        btn.disabled = !hasPort;
+        if (fw.offer === "install") {
+            text.innerText = `Tinytosh on ${port} has other firmware or none. Install Tinytosh USB ${fw.bundled} to use it with this app.`;
+            btn.innerText = "Install firmware";
+        } else if (fw.offer === "update") {
+            text.innerText = `Tinytosh has firmware ${fw.device || "3.2 or older"}. Version ${fw.bundled} comes with this app.`;
+            btn.innerText = `Update to ${fw.bundled}`;
+        } else if (fw.device) {
+            text.innerText = `Tinytosh has firmware ${fw.device}. It is up to date.`;
+            btn.innerText = "Install again";
+        } else {
+            text.innerText = hasPort ? `Firmware ${fw.bundled} comes with this app.` : "Plug Tinytosh into USB.";
+            btn.innerText = "Install firmware";
+        }
+    } catch (e) { }
+}
+
+async function installFirmware() {
+    const btn = document.getElementById("fw-btn");
+    const erase = document.getElementById("fw-erase");
+    const port = btn.dataset.port;
+    if (!port || firmwareBusy) return;
+    if (erase.checked && !confirmErase()) return;
+
+    const text = document.getElementById("fw-text");
+    const bar = document.getElementById("fw-bar");
+    const fill = document.getElementById("fw-fill");
+    let failed = true;
+    firmwareBusy = true;
+    eraseArmedUntil = 0;
+    btn.innerText = "Installing...";
+    btn.disabled = erase.disabled = true;
+    bar.classList.remove("hidden");
+    fill.style.width = "0";
+    try {
+        await invoke("install_firmware", { portName: port, erase: erase.checked });
+        let progress;
+        do {
+            await new Promise(r => setTimeout(r, 250));
+            progress = await invoke("install_progress");
+            text.innerText = progress.message;
+            fill.style.width = progress.percent + "%";
+        } while (progress.state === "running");
+        failed = progress.state !== "done";
+        if (!failed) erase.checked = false;
+    } catch (e) {
+        text.innerText = String(e);
+    }
+    erase.disabled = false;
+    if (failed) {
+        // Another try is possible right away
+        bar.classList.add("hidden");
+        btn.innerText = "Try again";
+        btn.disabled = false;
+        firmwareBusy = false;
+        eraseArmedUntil = 0;
+        firmwareErrorUntil = Date.now() + FIRMWARE_ERROR_MS;
+        return;
+    }
+    setTimeout(() => { bar.classList.add("hidden"); firmwareBusy = false; refreshFirmware(); }, FIRMWARE_RESULT_MS);
+}
+
+// Erasing can't be undone, so the button wants a second click
+function confirmErase() {
+    const btn = document.getElementById("fw-btn");
+    if (Date.now() < eraseArmedUntil) return true;
+    eraseArmedUntil = Date.now() + ERASE_CONFIRM_MS;
+    btn.innerText = "Click again to erase";
+    document.getElementById("fw-text").innerText = "Erasing removes everything on Tinytosh, its settings too.";
+    setTimeout(refreshFirmware, ERASE_CONFIRM_MS + 50);
+    return false;
+}
+
 window.addEventListener("DOMContentLoaded", () => {
     initUi(() => syncScreenOrder(true), { json: settingsJson, save: saveSettings });
     populateDropdowns();
@@ -1435,6 +1530,10 @@ window.addEventListener("DOMContentLoaded", () => {
     loadPorts();
     
     setInterval(loadPorts, PORT_SCAN_INTERVAL_MS); 
+    document.getElementById("fw-btn")?.addEventListener("click", installFirmware);
+    document.getElementById("fw-erase")?.addEventListener("change", () => { eraseArmedUntil = firmwareErrorUntil = 0; refreshFirmware(); });
+    refreshFirmware();
+    setInterval(refreshFirmware, PORT_SCAN_INTERVAL_MS);
     setInterval(updateStats, LOCAL_TELEMETRY_INTERVAL_MS); 
     setInterval(fetchDeviceData, HARDWARE_SYNC_INTERVAL_MS); 
     setInterval(renderSync, SYNC_BADGE_TICK_MS);

@@ -2,7 +2,7 @@
 //! One thread owns the port. Other threads queue lines in `AppState::outgoing`.
 
 use crate::proxy;
-use crate::state::{AppState, DeviceScreen};
+use crate::state::{AppState, DeviceScreen, FirmwareKind, FirmwareSeen};
 use crate::visualizer;
 use serialport::{SerialPort, SerialPortType};
 use std::io::ErrorKind;
@@ -34,13 +34,18 @@ pub enum LinkStatus {
 }
 
 enum Handshake {
-    Ok,
+    Ok(String),
     OldFirmware,
     NoAnswer,
 }
 
 pub fn run(state: &AppState) {
     loop {
+        if *state.flashing.lock().unwrap() {
+            set_status(state, LinkStatus::Disconnected, "🛠️ Installing firmware...");
+            thread::sleep(Duration::from_millis(200));
+            continue;
+        }
         if *state.manual_disconnect.lock().unwrap() {
             set_status(state, LinkStatus::Disconnected, "⏸️ Disconnected");
             thread::sleep(SCAN_INTERVAL);
@@ -50,12 +55,14 @@ pub fn run(state: &AppState) {
         let requested = std::mem::take(&mut *state.requested_port.lock().unwrap());
         let candidates = if requested.is_empty() { find_devices() } else { vec![requested] };
         if candidates.is_empty() {
+            *state.firmware.lock().unwrap() = FirmwareSeen::default(); // unplugged
             set_status(state, LinkStatus::Disconnected, "🔍 Waiting for Tinytosh on USB...");
         }
 
         for port_name in candidates {
             if interrupted(state) { break; }
             connect(state, &port_name);
+            *state.port_open.lock().unwrap() = false; // the port closes when connect returns
         }
         thread::sleep(SCAN_INTERVAL);
     }
@@ -73,7 +80,16 @@ fn find_devices() -> Vec<String> {
 }
 
 fn interrupted(state: &AppState) -> bool {
-    *state.manual_disconnect.lock().unwrap() || !state.requested_port.lock().unwrap().is_empty()
+    *state.manual_disconnect.lock().unwrap() || *state.flashing.lock().unwrap() || !state.requested_port.lock().unwrap().is_empty()
+}
+
+/// Whether the USB thread has the port open; the firmware installer waits for it to let go.
+pub fn holds_port(state: &AppState) -> bool {
+    *state.port_open.lock().unwrap()
+}
+
+fn seen(state: &AppState, port_name: &str, kind: FirmwareKind) {
+    *state.firmware.lock().unwrap() = FirmwareSeen { port: port_name.to_string(), kind };
 }
 
 fn set_status(state: &AppState, link: LinkStatus, text: &str) {
@@ -100,15 +116,24 @@ fn connect(state: &AppState, port_name: &str) {
         }
     };
 
+    *state.port_open.lock().unwrap() = true;
+
     let mut reader = LineReader::default();
-    match handshake(state, port.as_mut(), &mut reader) {
-        Ok(Handshake::Ok) => {}
+    let answer = match handshake(state, port.as_mut(), &mut reader) {
+        // An empty board doesn't even take what is sent to it
+        Err(error) if error.kind() == ErrorKind::TimedOut => Ok(Handshake::NoAnswer),
+        answer => answer,
+    };
+    match answer {
+        Ok(Handshake::Ok(version)) => seen(state, port_name, FirmwareKind::Tinytosh(version)),
         Ok(Handshake::OldFirmware) => {
-            return set_status(state, LinkStatus::Disconnected, "❌ Old firmware found. Flash the TinytoshUSB firmware first.");
+            seen(state, port_name, FirmwareKind::Other);
+            return set_status(state, LinkStatus::Disconnected, "❌ This Tinytosh has different firmware. Install the Tinytosh USB firmware.");
         }
         Ok(Handshake::NoAnswer) => {
             if !interrupted(state) {
-                set_status(state, LinkStatus::Disconnected, &format!("❌ No answer from Tinytosh on {}", port_name));
+                seen(state, port_name, FirmwareKind::Other);
+                set_status(state, LinkStatus::Disconnected, &format!("❌ No answer from Tinytosh on {}. Install the Tinytosh USB firmware.", port_name));
             }
             return;
         }
@@ -147,8 +172,11 @@ fn handshake(state: &AppState, port: &mut dyn SerialPort, reader: &mut LineReade
         }
         for line in reader.read(port)? {
             if let Some(answer) = line.strip_prefix("PONG:") {
-                let version = answer.split(':').next().unwrap_or("");
-                return Ok(if version == PROTOCOL_VERSION { Handshake::Ok } else { Handshake::OldFirmware });
+                // <protocol>:<device id>:<firmware version>, the version came with 3.3.0
+                let mut fields = answer.split(':');
+                let protocol = fields.next().unwrap_or("");
+                let firmware = fields.nth(1).unwrap_or("").to_string();
+                return Ok(if protocol == PROTOCOL_VERSION { Handshake::Ok(firmware) } else { Handshake::OldFirmware });
             }
             if line.starts_with("SYS_UPDATE:") { old_firmware = true; }
             state.push_log(line);

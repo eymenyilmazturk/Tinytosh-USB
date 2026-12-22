@@ -6,12 +6,13 @@ mod fps;
 mod game;
 #[cfg(windows)]
 mod media;
+mod flash;
 mod proxy;
 mod state;
 mod usb;
 mod visualizer;
 
-use state::{AppState, DeviceScreen, MediaStats};
+use state::{AppState, DeviceScreen, FirmwareKind, MediaStats};
 use std::env;
 use std::thread;
 use std::time::{Duration, Instant};
@@ -218,6 +219,47 @@ fn get_screen(state: tauri::State<AppState>, seen: u64) -> DeviceScreen {
     state.screen.lock().unwrap().news(seen)
 }
 
+#[derive(serde::Serialize)]
+struct FirmwareStatus {
+    /// The version that ships with the app
+    bundled: &'static str,
+    /// What is on Tinytosh, empty when unknown or not Tinytosh USB
+    device: String,
+    /// "install" when the board has other firmware, "update" when it is older, else empty
+    offer: &'static str,
+    port: String,
+}
+
+/// Version numbers like 3.2.0, compared part by part. An empty one is older than any other.
+fn version_parts(version: &str) -> Vec<u32> {
+    version.split('.').map(|p| p.parse().unwrap_or(0)).collect()
+}
+
+#[tauri::command]
+fn firmware_status(state: tauri::State<AppState>) -> FirmwareStatus {
+    let seen = state.firmware.lock().unwrap().clone();
+    let connected = matches!(&*state.link.lock().unwrap(), LinkStatus::Connected(port) if *port == seen.port);
+    let (device, offer) = match &seen.kind {
+        FirmwareKind::Tinytosh(version) if connected => {
+            let older = version_parts(version) < version_parts(flash::FIRMWARE_VERSION);
+            (version.clone(), if older { "update" } else { "" })
+        }
+        FirmwareKind::Other if !connected => (String::new(), "install"),
+        _ => (String::new(), ""),
+    };
+    FirmwareStatus { bundled: flash::FIRMWARE_VERSION, device, offer, port: seen.port }
+}
+
+#[tauri::command]
+fn install_firmware(app: tauri::AppHandle, port_name: String, erase: bool) -> Result<(), String> {
+    flash::start(app, port_name, erase)
+}
+
+#[tauri::command]
+fn install_progress(state: tauri::State<AppState>) -> flash::Progress {
+    state.flash.lock().unwrap().clone()
+}
+
 #[derive(Clone, Copy, PartialEq)]
 enum TrayStatus { Usb, Connecting, Disconnected }
 
@@ -319,7 +361,8 @@ fn main() {
         .manage(app_state) 
         .invoke_handler(tauri::generate_handler![
             get_stats, get_ports, toggle_connection, set_autostart, check_autostart,
-            fetch_device_data, save_device_settings, send_device_command, show_screen, set_draft, fps_status, allow_fps, request_previews, get_screen, check_api, get_logs, toggle_logging
+            fetch_device_data, save_device_settings, send_device_command, show_screen, set_draft, fps_status, allow_fps, request_previews, get_screen, check_api, get_logs, toggle_logging,
+            firmware_status, install_firmware, install_progress
         ])
         .setup(move |app| {
             #[cfg(target_os = "macos")]

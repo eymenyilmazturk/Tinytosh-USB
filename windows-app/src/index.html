@@ -64,6 +64,13 @@
 <label class="checkbox-label"><input type="checkbox" id="autostart-cb"> Start with the computer</label>
 <p class="help-text">Tinytosh gets its data from this app. Closing the window keeps it running in the tray.</p>
 </section>
+<section id="firmware-section"><h2>Firmware</h2>
+<p id="fw-text">Plug Tinytosh into USB.</p>
+<div class="fw-row"><button type="button" id="fw-btn" class="btn-secondary">Install firmware</button>
+<label class="checkbox-label"><input type="checkbox" id="fw-erase"> Erase Tinytosh first</label></div>
+<div class="fw-bar hidden" id="fw-bar"><div id="fw-fill"></div></div>
+<p class="help-text" id="fw-help">The firmware comes with this app. Installing keeps the settings on Tinytosh, unless you erase it first. Keep Tinytosh plugged in until it is done.</p>
+</section>
 <section><h2>This PC</h2>
 <div class="meters">
 <div class="meter"><div class="meter-top"><span class="meter-label">CPU</span><span class="meter-value"><span id="cpu">--%</span></span></div>

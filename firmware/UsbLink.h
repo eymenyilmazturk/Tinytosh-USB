@@ -7,7 +7,7 @@
 
 // Line based link to the Tinytosh PC app over the ESP32-C3 USB port.
 //
-// Device -> PC:  PONG:<protocol>:<device id>     answer to PING
+// Device -> PC:  PONG:<protocol>:<device id>:<firmware version>     answer to PING
 //                HTTP_REQ:<json>                 "fetch this URL for me"
 //                TIME_REQ                        "send me the current time"
 //                SYS_UPDATE:<json>               answer to GET_UPDATE
@@ -27,6 +27,8 @@
 class UsbLink {
 public:
     static const int PROTOCOL_VERSION = 3;
+    // Shown in the app, which offers to install the firmware it carries when this is older
+    static constexpr const char* FIRMWARE_VERSION = "3.3.0";
 
     static void begin();
     static String deviceId();

@@ -31,6 +31,22 @@ impl Reply {
     }
 }
 
+#[derive(Clone, Default, PartialEq)]
+pub enum FirmwareKind {
+    #[default]
+    Unknown,
+    /// Tinytosh USB answered, with its version ("" before 3.3.0)
+    Tinytosh(String),
+    /// Something else is on the board: the Wi-Fi Tinytosh, another program, or nothing
+    Other,
+}
+
+#[derive(Clone, Default)]
+pub struct FirmwareSeen {
+    pub port: String,
+    pub kind: FirmwareKind,
+}
+
 #[derive(Default)]
 pub struct AppState {
     pub stats: Mutex<String>,
@@ -52,6 +68,12 @@ pub struct AppState {
     #[cfg(windows)]
     pub game: Mutex<Option<crate::game::GameStats>>,
     pub device_logs: Mutex<Vec<String>>,
+    /// What the last handshake found on the port, for offering to install the firmware
+    pub firmware: Mutex<FirmwareSeen>,
+    /// Set while the firmware is being written, the USB thread keeps off the port meanwhile
+    pub flashing: Mutex<bool>,
+    pub port_open: Mutex<bool>,
+    pub flash: Mutex<crate::flash::Progress>,
     pub log_reading_enabled: Mutex<bool>,
 }
 

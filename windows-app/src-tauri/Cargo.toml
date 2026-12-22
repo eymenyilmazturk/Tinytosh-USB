@@ -1,6 +1,6 @@
 [package]
 name = "tinytosh-pc"
-version = "3.2.0"
+version = "3.3.0"
 description = "Tinytosh PC"
 authors = ["UladzimirHitsarau"]
 edition = "2021"
@@ -23,7 +23,9 @@ tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sysinfo = "0.32"
-serialport = "4.6"
+serialport = "4.7"
+# Writes the firmware to Tinytosh from the app
+espflash = { version = "4.7", default-features = false, features = ["serialport"] }
 tauri-plugin-shell = "2"
 ureq = "2.12"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }

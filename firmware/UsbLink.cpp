@@ -118,7 +118,7 @@ void UsbLink::handleLine(String& line) {
     everReceived = true;
 
     if (line == "PING") {
-        send("PONG:" + String(PROTOCOL_VERSION) + ":" + deviceId());
+        send("PONG:" + String(PROTOCOL_VERSION) + ":" + deviceId() + ":" + FIRMWARE_VERSION);
     } else if (line.startsWith("TIME:")) {
         handleTime(line);
     } else if (line.startsWith("VIZ:")) {
