@@ -6,9 +6,10 @@ A fork of [**Tinytosh**](https://github.com/VladimirGitsarev/Tinytosh) by
 [Uladzimir Hitsarau (@VladimirGitsarev)](https://github.com/VladimirGitsarev). The original gets its data over Wi-Fi.
 Here a Windows app gets the data, sends it over USB and controls every setting.
 
-> The hardware, the case, the original screens and the original firmware are Uladzimir's work. See the
-> [project page](https://vladimirgitsarev.github.io/Tinytosh/) and the
-> [original repository](https://github.com/VladimirGitsarev/Tinytosh) to build the device and print the case.
+> The hardware, the case, the original screens and the original firmware are Uladzimir's work. To build the device, see
+> the [project page](https://vladimirgitsarev.github.io/Tinytosh/) and the
+> [original repository](https://github.com/VladimirGitsarev/Tinytosh). To print the case, get the
+> [3D model on MakerWorld](https://makerworld.com/en/models/2270326-tinytosh-mini-retro-pc-smart-wifi-display-esp32#profileId-2474707).
 
 ![The Tinytosh PC app](docs/app.jpg)
 
